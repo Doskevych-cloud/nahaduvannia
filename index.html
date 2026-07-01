@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нагадування</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Нагадування">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --accent:#007AFF;
+    --bg:#F2F2F7;
+    --card:#FFFFFF;
+    --text:#000000;
+    --secondary:#8E8E93;
+    --separator:rgba(60,60,67,0.29);
+    --danger:#FF3B30;
+    --ring:#C7C7CC;
+    --chip:#EFEFF4;
+    --dots:#E4E4EA;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000;
+      --card:#1C1C1E;
+      --text:#FFFFFF;
+      --secondary:#98989F;
+      --separator:rgba(84,84,88,0.65);
+      --ring:#5A5A5E;
+      --chip:#2C2C2E;
+      --dots:#2C2C2E;
+    }
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro","Helvetica Neue",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+    padding-top:env(safe-area-inset-top);
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .app{
+    max-width:620px;
+    margin:0 auto;
+    padding:8px 0 calc(28px + env(safe-area-inset-bottom));
+  }
+
+  header{padding:14px 20px 6px;}
+  .hd-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .title{margin:0;font-size:34px;line-height:1.06;font-weight:800;letter-spacing:0.37px;color:var(--accent);}
+  .subtitle{margin-top:2px;font-size:15px;color:var(--secondary);font-variant-numeric:tabular-nums;}
+  .dots-btn{
+    flex:0 0 auto;width:32px;height:32px;border:none;border-radius:50%;
+    background:var(--dots);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:4px;
+  }
+  .dots-btn svg{width:20px;height:20px;fill:var(--accent);}
+
+  .palette{display:flex;gap:14px;padding:14px 2px 4px;flex-wrap:wrap;}
+  .palette[hidden]{display:none;}
+  .dot{width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.15);}
+  .dot.sel::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2.5px solid var(--text);opacity:.9;}
+
+  .comp-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 22px 8px;font-size:15px;color:var(--secondary);font-variant-numeric:tabular-nums;}
+  .comp-bar button{border:none;background:none;color:var(--accent);font-size:15px;cursor:pointer;padding:4px;}
+  .comp-bar[hidden]{display:none;}
+
+  .card{background:var(--card);border-radius:12px;margin:0 16px;overflow:hidden;}
+  .card:empty{display:none;}
+  .section-head{padding:16px 16px 6px;font-size:20px;font-weight:700;color:var(--secondary);}
+
+  .row{display:flex;align-items:flex-start;padding-left:16px;}
+  .check{
+    flex:0 0 auto;width:24px;height:24px;margin:11px 12px 0 0;
+    border:1.6px solid var(--ring);border-radius:50%;background:transparent;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .check .chk{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .12s ease, transform .12s ease;}
+  .check.done{background:var(--accent);border-color:var(--accent);animation:pop .22s ease;}
+  .check.done .chk{opacity:1;transform:scale(1);}
+  @keyframes pop{0%{transform:scale(.8);}55%{transform:scale(1.12);}100%{transform:scale(1);}}
+
+  .content{flex:1 1 auto;min-width:0;padding:10px 16px 10px 0;border-bottom:0.5px solid var(--separator);cursor:text;}
+  .row:last-child .content{border-bottom:none;}
+  .line1{display:flex;align-items:center;gap:6px;}
+  .flag{flex:0 0 auto;}
+  .ttl{font-size:17px;line-height:1.3;word-break:break-word;}
+  .ttl.done{color:var(--secondary);}
+  .notes{font-size:15px;color:var(--secondary);margin-top:1px;word-break:break-word;}
+  .due{font-size:13px;color:var(--secondary);margin-top:2px;font-variant-numeric:tabular-nums;}
+  .due.overdue{color:var(--danger);}
+
+  .editor{display:flex;flex-direction:column;gap:10px;padding-top:8px;padding-bottom:12px;}
+  .editor input{font-family:inherit;border:none;background:transparent;color:var(--text);padding:0;width:100%;-webkit-appearance:none;}
+  .editor input:focus{outline:none;}
+  .ed-title{font-size:17px;}
+  .ed-notes{font-size:15px;color:var(--secondary);}
+  .ed-notes::placeholder,.ed-title::placeholder{color:var(--ring);}
+  .ed-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:2px;}
+  .ed-field{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:9px;padding:6px 10px;font-size:14px;}
+  .ed-field input{width:auto;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums;background:transparent;}
+  .chip{border:none;cursor:pointer;background:var(--chip);border-radius:9px;padding:7px 12px;font-size:14px;color:var(--text);font-family:inherit;}
+  .chip.on{background:var(--accent);color:#fff;}
+  .ed-actions{display:flex;align-items:center;justify-content:space-between;padding-top:4px;}
+  .del{border:none;background:none;color:var(--danger);font-size:15px;cursor:pointer;font-family:inherit;padding:6px 2px;}
+  .done-btn{border:none;background:none;color:var(--accent);font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;padding:6px 2px;}
+
+  .new-btn{display:flex;align-items:center;gap:11px;border:none;background:none;cursor:pointer;color:var(--accent);font-size:17px;font-family:inherit;padding:16px 20px 6px;}
+  .plus{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;padding-bottom:1px;}
+
+  .empty{text-align:center;color:var(--secondary);padding:60px 20px 40px;}
+  .empty .big{font-size:44px;}
+  .empty .txt{margin-top:12px;font-size:16px;}
+
+  button:focus-visible,.dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hd-row">
+      <div>
+        <h1 class="title">Нагадування</h1>
+        <div class="subtitle" id="subtitle"></div>
+      </div>
+      <button class="dots-btn" id="dotsBtn" aria-label="Змінити колір">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+    </div>
+    <div class="palette" id="palette" hidden></div>
+  </header>
+
+  <div class="comp-bar" id="compBar" hidden></div>
+  <main class="card" id="list"></main>
+
+  <button class="new-btn" id="newBtn"><span class="plus">+</span>Нове нагадування</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STORE="nahaduvannia-ua-v1";
+  var MON=["січ.","лют.","бер.","кві.","трав.","черв.","лип.","серп.","вер.","жовт.","лист.","груд."];
+  var COLORS=["#FF3B30","#FF9500","#FFCC00","#34C759","#007AFF","#AF52DE"];
+
+  var state={reminders:[],accent:"#007AFF",showCompleted:false};
+  var editingId=null;
+
+  var listEl=document.getElementById("list");
+  var subEl=document.getElementById("subtitle");
+  var compBar=document.getElementById("compBar");
+  var paletteEl=document.getElementById("palette");
+  var newBtn=document.getElementById("newBtn");
+  var dotsBtn=document.getElementById("dotsBtn");
+
+  function load(){
+    try{
+      var raw=localStorage.getItem(STORE);
+      if(raw){
+        var d=JSON.parse(raw);
+        if(d&&Array.isArray(d.reminders)) state.reminders=d.reminders;
+        if(d&&d.accent) state.accent=d.accent;
+        if(d&&typeof d.showCompleted==="boolean") state.showCompleted=d.showCompleted;
+      }
+    }catch(e){}
+  }
+  function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function two(n){return String(n).padStart(2,"0");}
+  function startOfDay(d){var x=new Date(d);x.setHours(0,0,0,0);return x;}
+  function toDateInput(d){return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());}
+  function toTimeInput(d){return two(d.getHours())+":"+two(d.getMinutes());}
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return c==="&"?"&amp;":c==="<"?"&lt;":"&gt;";});}
+  function escAttr(s){return String(s).replace(/[&<>"]/g,function(c){return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":"&quot;";});}
+  function find(id){for(var i=0;i<state.reminders.length;i++){if(state.reminders[i].id===id)return state.reminders[i];}return null;}
+  function indexOf(id){for(var i=0;i<state.reminders.length;i++){if(state.reminders[i].id===id)return i;}return -1;}
+
+  function activeLabel(n){
+    if(n===0) return "Немає активних";
+    var m10=n%10,m100=n%100,word;
+    if(m10===1&&m100!==11) word="нагадування";
+    else if(m10>=2&&m10<=4&&!(m100>=12&&m100<=14)) word="нагадування";
+    else word="нагадувань";
+    return n+" "+word;
+  }
+
+  function formatDue(item){
+    var d=new Date(item.due),now=new Date();
+    var sd=startOfDay(d),st=startOfDay(now);
+    var diff=Math.round((sd-st)/86400000),datePart;
+    if(diff===0) datePart="Сьогодні";
+    else if(diff===1) datePart="Завтра";
+    else if(diff===-1) datePart="Вчора";
+    else{datePart=d.getDate()+" "+MON[d.getMonth()];if(d.getFullYear()!==now.getFullYear())datePart+=" "+d.getFullYear();}
+    var timePart=item.timed?" о "+two(d.getHours())+":"+two(d.getMinutes()):"";
+    var overdue=item.timed?d.getTime()<now.getTime():sd.getTime()<st.getTime();
+    return {label:datePart+timePart,overdue:overdue&&!item.done};
+  }
+
+  var FLAG='<svg class="flag" viewBox="0 0 24 24" width="15" height="15"><path d="M6 21V4h11l-2 3 2 3H6" fill="#FF9500"/><path d="M6 4v17" stroke="#FF9500" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  var CHK='<svg class="chk" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
+
+  function rowHtml(item){
+    var due=item.due?formatDue(item):null;
+    return '<div class="row" data-id="'+item.id+'">'+
+      '<button class="check'+(item.done?" done":"")+'" data-act="toggle" aria-label="Виконано">'+CHK+'</button>'+
+      '<div class="content" data-act="edit">'+
+        '<div class="line1">'+(item.flagged?FLAG:"")+'<span class="ttl'+(item.done?" done":"")+'">'+esc(item.title)+'</span></div>'+
+        (item.notes?'<div class="notes">'+esc(item.notes)+'</div>':"")+
+        (due?'<div class="due'+(due.overdue?" overdue":"")+'">'+esc(due.label)+'</div>':"")+
+      '</div>'+
+    '</div>';
+  }
+
+  function editorHtml(item){
+    var dateVal="",timeVal="";
+    if(item.due){var d=new Date(item.due);dateVal=toDateInput(d);if(item.timed)timeVal=toTimeInput(d);}
+    return '<div class="row editing" data-id="'+item.id+'">'+
+      '<button class="check'+(item.done?" done":"")+'" data-act="toggle" aria-label="Виконано">'+CHK+'</button>'+
+      '<div class="content editor">'+
+        '<input class="ed-title" value="'+escAttr(item.title)+'" placeholder="Нове нагадування" enterkeyhint="done">'+
+        '<input class="ed-notes" value="'+escAttr(item.notes||"")+'" placeholder="Нотатки" enterkeyhint="done">'+
+        '<div class="ed-row">'+
+          '<label class="ed-field"><span>📅</span><input type="date" class="ed-date" value="'+dateVal+'"></label>'+
+          '<label class="ed-field"><span>🕘</span><input type="time" class="ed-time" value="'+timeVal+'"></label>'+
+          '<button type="button" class="chip flag-toggle'+(item.flagged?" on":"")+'" data-act="flag">🚩 Прапорець</button>'+
+        '</div>'+
+        '<div class="ed-actions">'+
+          '<button type="button" class="del" data-act="delete">Видалити</button>'+
+          '<button type="button" class="done-btn" data-act="save">Готово</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+
+  function commit(){
+    var row=listEl.querySelector(".row.editing");
+    if(!row) return;
+    var item=find(row.getAttribute("data-id"));
+    if(!item) return;
+    var title=row.querySelector(".ed-title").value.trim();
+    if(!title){var i=indexOf(item.id);if(i>=0)state.reminders.splice(i,1);save();return;}
+    item.title=title;
+    item.notes=row.querySelector(".ed-notes").value.trim();
+    item.flagged=row.querySelector(".flag-toggle").classList.contains("on");
+    var dateStr=row.querySelector(".ed-date").value;
+    var timeStr=row.querySelector(".ed-time").value;
+    if(!dateStr&&timeStr){dateStr=toDateInput(new Date());}
+    if(dateStr){item.due=new Date(dateStr+"T"+(timeStr||"00:00")).toISOString();item.timed=!!timeStr;}
+    else{item.due=null;item.timed=false;}
+    save();
+  }
+
+  function render(){
+    var active=state.reminders.filter(function(r){return !r.done;});
+    var completed=state.reminders.filter(function(r){return r.done;});
+    completed.sort(function(a,b){return (b.completedAt||0)-(a.completedAt||0);});
+    subEl.textContent=activeLabel(active.length);
+
+    if(completed.length){
+      compBar.hidden=false;
+      compBar.innerHTML='<span>'+completed.length+' виконано</span><button id="compToggle">'+(state.showCompleted?"Приховати":"Показати")+'</button>';
+    }else{compBar.hidden=true;compBar.innerHTML="";}
+
+    var html="";
+    if(active.length===0&&!(state.showCompleted&&completed.length)){
+      html='<div class="empty"><div class="big">☑️</div><div class="txt">Немає нагадувань.<br>Натисни «Нове нагадування», щоб почати.</div></div>';
+    }else{
+      active.forEach(function(item){html+=(item.id===editingId)?editorHtml(item):rowHtml(item);});
+      if(state.showCompleted&&completed.length){
+        html+='<div class="section-head">Виконано</div>';
+        completed.forEach(function(item){html+=(item.id===editingId)?editorHtml(item):rowHtml(item);});
+      }
+    }
+    listEl.innerHTML=html;
+
+    if(editingId!=null){
+      requestAnimationFrame(function(){
+        var t=listEl.querySelector(".row.editing .ed-title");
+        if(t){t.focus();var v=t.value;t.value="";t.value=v;}
+      });
+    }
+  }
+
+  function applyAccent(){document.documentElement.style.setProperty("--accent",state.accent);}
+  function renderPalette(){
+    paletteEl.innerHTML=COLORS.map(function(c){
+      return '<button class="dot'+(c===state.accent?" sel":"")+'" data-color="'+c+'" style="background:'+c+'" aria-label="Колір"></button>';
+    }).join("");
+  }
+  function createReminder(afterId){
+    var item={id:uid(),title:"",notes:"",due:null,timed:false,flagged:false,done:false,completedAt:null};
+    if(afterId){var i=indexOf(afterId);if(i>=0){state.reminders.splice(i+1,0,item);return item;}}
+    state.reminders.push(item);return item;
+  }
+
+  listEl.addEventListener("click",function(e){
+    var actEl=e.target.closest("[data-act]");
+    if(!actEl) return;
+    var act=actEl.getAttribute("data-act");
+    var row=actEl.closest(".row");
+    var id=row&&row.getAttribute("data-id");
+    if(act==="flag"){actEl.classList.toggle("on");return;}
+    if(act==="save"){commit();editingId=null;render();return;}
+    if(act==="delete"){var i=indexOf(id);if(i>=0)state.reminders.splice(i,1);editingId=null;save();render();return;}
+    if(act==="toggle"){
+      commit();var item=find(id);
+      if(item){item.done=!item.done;item.completedAt=item.done?Date.now():null;}
+      editingId=null;save();render();return;
+    }
+    if(act==="edit"){if(id===editingId)return;commit();editingId=id;render();return;}
+  });
+
+  listEl.addEventListener("keydown",function(e){
+    if(e.key!=="Enter") return;
+    var row=e.target.closest(".row.editing");
+    if(!row) return;
+    e.preventDefault();
+    var id=row.getAttribute("data-id");
+    commit();
+    var stillThere=indexOf(id)>=0;
+    var item=createReminder(stillThere?id:null);
+    editingId=item.id;save();render();
+  });
+
+  newBtn.addEventListener("click",function(){
+    commit();var item=createReminder(null);editingId=item.id;save();render();
+    window.scrollTo(0,document.body.scrollHeight);
+  });
+
+  compBar.addEventListener("click",function(e){
+    if(e.target.id==="compToggle"){commit();state.showCompleted=!state.showCompleted;save();render();}
+  });
+
+  dotsBtn.addEventListener("click",function(){paletteEl.hidden=!paletteEl.hidden;});
+  paletteEl.addEventListener("click",function(e){
+    var dot=e.target.closest(".dot");if(!dot)return;
+    state.accent=dot.getAttribute("data-color");applyAccent();renderPalette();save();
+  });
+
+  load();applyAccent();renderPalette();render();
+})();
+</script>
+</body>
+</html>
